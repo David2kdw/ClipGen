@@ -1,0 +1,39 @@
+# Python
+__pycache__/
+*.py[cod]
+*.pyo
+*.pyd
+
+# Virtual environments
+.venv/
+venv/
+
+# Environment files
+.env
+
+# Local caches and downloads
+.cache/
+.downloads/
+.pip-cache/
+.tmp/
+
+# Local tools
+tools/
+
+# Generated outputs
+out/
+audio.wav
+transcript.jsonl
+chunks.json
+chapters.json
+highlights.json
+highlights.csv
+highlights.md
+analysis.json
+summary.md
+
+# IDE / OS
+.idea/
+.vscode/
+.DS_Store
+Thumbs.db
