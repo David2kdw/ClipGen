@@ -14,6 +14,7 @@ from .chunking import (
     format_timestamp,
     merge_short_segments,
 )
+from .paths import project_path, resolve_from_project
 from .schemas import AnalysisBundle, TranscriptSegment
 from .transcribe import ensure_ffmpeg_available, extract_audio, transcribe_audio
 
@@ -24,7 +25,11 @@ def build_parser() -> argparse.ArgumentParser:
 
     analyze_parser = subparsers.add_parser("analyze", help="Transcribe a video and generate highlights.")
     analyze_parser.add_argument("video_path", help="Path to the local video file.")
-    analyze_parser.add_argument("--out-dir", required=True, help="Directory where result files will be written.")
+    analyze_parser.add_argument(
+        "--out-dir",
+        default="out/latest_run",
+        help="Directory where result files will be written. Relative paths are resolved from the ClipGen project root.",
+    )
     analyze_parser.add_argument("--language", default="auto", choices=["auto", "en", "ja"])
     analyze_parser.add_argument("--highlight-count", type=int, default=15)
     analyze_parser.add_argument("--min-clip-seconds", type=int, default=20)
@@ -36,8 +41,7 @@ def build_parser() -> argparse.ArgumentParser:
 
 
 def main() -> int:
-    load_dotenv()
-    load_dotenv(Path(__file__).resolve().parent / ".env")
+    load_dotenv(project_path(".env"), override=True)
     parser = build_parser()
     args = parser.parse_args()
     if args.command == "analyze":
@@ -50,7 +54,7 @@ def run_analyze(args: argparse.Namespace) -> None:
     if not video_path.exists():
         raise FileNotFoundError(f"Video file does not exist: {video_path}")
 
-    out_dir = Path(args.out_dir).expanduser().resolve()
+    out_dir = resolve_from_project(args.out_dir)
     out_dir.mkdir(parents=True, exist_ok=True)
     transcript_path = out_dir / "transcript.jsonl"
     audio_path = out_dir / "audio.wav"

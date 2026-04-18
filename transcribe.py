@@ -5,6 +5,7 @@ import shutil
 import subprocess
 from pathlib import Path
 
+from .paths import project_path
 from .schemas import TranscriptSegment
 
 
@@ -13,8 +14,7 @@ def find_ffmpeg_binary() -> str:
     if system_ffmpeg:
         return system_ffmpeg
 
-    workspace_root = Path(__file__).resolve().parent.parent
-    local_ffmpeg_root = workspace_root / "tools" / "ffmpeg"
+    local_ffmpeg_root = project_path("tools", "ffmpeg")
     if local_ffmpeg_root.exists():
         matches = sorted(local_ffmpeg_root.glob("**/bin/ffmpeg.exe"))
         if matches:
@@ -68,8 +68,7 @@ def transcribe_audio(
         ) from exc
 
     whisper_language = None if language == "auto" else language
-    workspace_root = Path(__file__).resolve().parent.parent
-    cache_root = workspace_root / ".cache"
+    cache_root = project_path(".cache")
     hf_home = cache_root / "huggingface"
     model_cache = cache_root / "whisper"
     hf_home.mkdir(parents=True, exist_ok=True)
